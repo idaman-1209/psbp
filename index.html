@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pengiraan Pencapaian Pelan Strategik</title>
+<style>
+:root{--teal:#0e9aa7;--teal2:#d9f0f2;--ink:#1f2933;--mute:#6b7280;--line:#e5e7eb;--g:#1a7f37;--gb:#dcf5e3;--y:#9a6700;--yb:#fff4cc;--r:#b42318;--rb:#fde2e0}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:#f6f8f9}
+body{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
+.side{position:sticky;top:0;height:100vh;overflow-y:auto;background:linear-gradient(180deg,#0e9aa7 0%,#0b6fa4 100%);color:#fff;padding:18px 12px;display:flex;flex-direction:column;gap:4px}
+.side .brand{font-weight:800;font-size:15px;line-height:1.3;padding:4px 10px 14px;border-bottom:1px solid rgba(255,255,255,.25);margin-bottom:10px}
+.side .brand small{display:block;font-weight:500;font-size:11px;opacity:.85;margin-top:3px}
+.nav{all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;font-size:14px;font-weight:600;color:rgba(255,255,255,.92)}
+.nav:hover,.nav:focus-visible{background:rgba(255,255,255,.14);outline:none}
+.nav.on{background:#fff;color:#0b6fa4;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.nav .ic{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;background:rgba(255,255,255,.2);font-size:13px;flex:none}
+.nav.on .ic{background:#d9f0f2}
+.nav .lb{flex:1}
+.nav .pc{font-size:11px;font-weight:700;background:rgba(255,255,255,.2);padding:2px 7px;border-radius:99px}
+.nav.on .pc{background:#eef6f9}
+.side .sep{font-size:11px;letter-spacing:1px;opacity:.75;padding:12px 12px 4px}
+.content{min-width:0}
+.menu{display:none;border:none;background:rgba(255,255,255,.2);color:#fff;font-size:20px;width:38px;height:38px;border-radius:8px;cursor:pointer;margin-right:12px}
+.hd{display:flex;align-items:center}
+.scrim{display:none}
+@media (max-width:860px){
+  body{grid-template-columns:1fr}
+  .side{position:fixed;left:0;top:0;width:260px;z-index:20;transform:translateX(-100%);transition:transform .2s}
+  body.buka .side{transform:none}
+  body.buka .scrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:15}
+  .menu{display:inline-grid;place-items:center}
+}
+header{background:var(--teal);color:#fff;padding:18px 24px}
+header h1{margin:0;font-size:20px}
+header p{margin:4px 0 0;font-size:13px;opacity:.9}
+main{max-width:1200px;margin:0 auto;padding:16px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+.tab{border:1px solid var(--teal);background:#fff;color:var(--teal);padding:7px 14px;border-radius:6px;cursor:pointer;font-weight:600}
+.tab.on{background:var(--teal);color:#fff}
+.tab.kosong{border-style:dashed;opacity:.75}
+.home{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-bottom:18px}
+.tb{all:unset;box-sizing:border-box;cursor:pointer;background:#fff;border:1px solid var(--line);border-top:5px solid var(--teal);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:8px;min-height:170px;transition:transform .12s,box-shadow .12s}
+.tb:hover,.tb:focus-visible{transform:translateY(-2px);box-shadow:0 6px 18px rgba(14,154,167,.18);outline:none}
+.tb.kosong{border-top-color:#cbd5e1;background:#fbfcfc}
+.tb .no{font-size:13px;font-weight:700;color:var(--teal);letter-spacing:.5px}
+.tb.kosong .no{color:var(--mute)}
+.tb .nm{font-size:14px;font-weight:600;line-height:1.35;flex:1}
+.tb .ft{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mute)}
+.bar-p{height:6px;background:#eef0f2;border-radius:99px;overflow:hidden}
+.bar-p i{display:block;height:100%;background:var(--teal)}
+.overall{display:flex;flex-wrap:wrap;gap:24px;align-items:center;background:#fff;border:2px solid var(--teal);border-radius:10px;padding:16px 20px;margin-bottom:16px}
+.overall .big{font-size:34px;font-weight:800}
+.overall .lbl{font-size:12px;color:var(--mute)}
+.empty{background:#fff;border:1px dashed #cbd5e1;border-radius:10px;padding:40px;text-align:center;color:var(--mute)}
+.empty b{color:var(--ink);display:block;font-size:16px;margin-bottom:6px}
+.btn{border:1px solid #cbd5e1;background:#fff;padding:7px 12px;border-radius:6px;cursor:pointer;font-size:14px}
+.btn:hover{background:#f1f5f9}
+.btn.warn{color:var(--r);border-color:#f3b4ae}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.card .k{font-size:12px;color:var(--mute)}
+.card .v{font-size:26px;font-weight:700;margin-top:4px}
+.card.main{border:2px solid var(--teal)}
+.os{background:#fff;border:1px solid var(--line);border-radius:8px;margin-bottom:14px;overflow:hidden}
+.os h2{margin:0;font-size:15px;background:var(--teal2);padding:10px 14px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.os .ref{font-size:12px;color:var(--mute);padding:6px 14px 0}
+table{width:100%;border-collapse:collapse;font-size:14px;table-layout:fixed}
+td.in{white-space:nowrap}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}
+th{font-size:12px;color:var(--mute);font-weight:600;background:#fafafa}
+td.n,th.n{text-align:center;white-space:nowrap}
+input[type=number]{width:110px;padding:6px 8px;border:1px solid #cbd5e1;border-radius:5px;font-size:14px;background:#fffbea}
+input[type=number]:focus{outline:2px solid var(--teal);border-color:var(--teal)}
+.unit{font-size:12px;color:var(--mute);margin-left:4px}
+.pill{display:inline-block;padding:3px 9px;border-radius:999px;font-weight:700;font-size:13px;min-width:62px;text-align:center}
+.g{background:var(--gb);color:var(--g)}.y{background:var(--yb);color:var(--y)}.r{background:var(--rb);color:var(--r)}.x{background:#eef0f2;color:var(--mute)}
+.note{font-size:12px;color:var(--mute);margin-top:3px}
+.legend{font-size:12px;color:var(--mute);margin:18px 0 8px;line-height:1.6}
+.legend b{color:var(--ink)}
+.saved{font-size:12px;color:var(--mute)}
+select{font-size:14px;padding:4px 6px;border:1px solid #cbd5e1;border-radius:5px;background:#fff}
+.simpanbar{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-top:14px;box-shadow:0 -4px 14px rgba(0,0,0,.06);font-size:14px;color:var(--g);font-weight:600}
+.simpanbar.dirty{border-color:#f3d27a;background:#fffbea;color:var(--y)}
+.btn.save{background:var(--teal);color:#fff;border-color:var(--teal);font-weight:700;padding:9px 22px;font-size:15px}
+.btn.save:hover{background:#0b8591}
+.btn.save:disabled{background:#cbd5e1;border-color:#cbd5e1;cursor:default}
+.toast{position:fixed;left:50%;top:20px;transform:translate(-50%,-20px);background:#1f2933;color:#fff;padding:12px 20px;border-radius:8px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:all .25s;z-index:50}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.os tfoot tr.avg td{background:#eef8f9;border-top:2px solid var(--teal);border-bottom:none;font-size:14px}
+.calc{font-size:12px;color:var(--mute);font-weight:400;margin-left:6px}
+.ringkas{background:#fff;border:2px solid var(--teal);border-radius:10px;overflow:hidden;margin:6px 0 14px}
+.ringkas .rh{background:var(--teal);color:#fff;font-weight:700;padding:10px 14px;font-size:15px}
+.ringkas table{table-layout:auto}
+.ringkas tfoot tr.avg td{background:#eef8f9;border-top:2px solid var(--teal)}
+.gd{margin-top:auto;padding:14px 10px 4px;border-top:1px solid rgba(255,255,255,.25);display:flex;flex-direction:column;gap:6px}
+.gdh{font-weight:700;font-size:13px}
+.gdst{font-size:12px;opacity:.9}
+.gdst.ok::before{content:"● ";color:#7ef0a8}
+.gdst.busy::before{content:"◌ "}
+.gdst.err{color:#ffd1cc}
+.gdb{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;background:#fff;color:#0b6fa4;font-weight:700;font-size:13px;padding:8px 10px;border-radius:7px}
+.gdb:hover{background:#e8f6f8}
+.gdb.lite{background:rgba(255,255,255,.15);color:#fff;font-weight:600}
+.gdb.lite:hover{background:rgba(255,255,255,.25)}
+.gdm{font-size:11px;opacity:.8}
+.edbtn{border-color:var(--teal);color:var(--teal);font-weight:600}
+.edbtn.on{background:var(--teal);color:#fff}
+.edbox{background:#fffbea;border:1px solid #f3d27a;border-radius:8px;padding:12px 14px;margin-bottom:14px;font-size:13px}
+textarea,input.small,input.wide,input[type=text]{font:inherit;font-size:13px;padding:6px 8px;border:1px solid #cbd5e1;border-radius:5px;background:#fff;width:100%}
+textarea{resize:vertical}
+input.small{margin-top:4px}
+td input[type=number].small{width:100%}
+.lblmini{font-size:11px;color:var(--mute);margin-top:6px}
+.os h2.edh{gap:8px}
+.os h2.edh .kod{white-space:nowrap}
+.del{border:1px solid #f3b4ae;background:#fff;color:var(--r);border-radius:5px;cursor:pointer;width:26px;height:26px;margin-top:6px;flex:none}
+.del:hover{background:var(--rb)}
+.addrow{padding:10px 14px}
+.btn.add{border-color:var(--teal);color:var(--teal);font-weight:600}
+tr.ed td{background:#fffdf5}
+@media print{
+  header{background:none;color:#000;padding:0 0 8px}
+  .bar,.noprint,.side,.menu,.del,.addrow,.edbox{display:none!important}
+  body{display:block}
+  body{background:#fff}main{padding:0;max-width:none}
+  input[type=number]{border:none;background:none;width:auto}
+  .os{break-inside:avoid;border-color:#999}
+  .pill{border:1px solid #999}
+}
+</style>
+</head>
+<body>
+<aside class="side" id="side" aria-label="Menu">
+  <div class="brand">Pelan Strategik &amp; BP<small>Pengiraan peratusan pencapaian</small></div>
+  <nav id="tabs"></nav>
+  <div class="gd">
+    <div class="gdh">☁ Google Drive</div>
+    <div id="gdState" class="gdst">Tidak disambung</div>
+    <button class="gdb" id="gdSambung" onclick="gdSambung()">Sambung Google Drive</button>
+    <button class="gdb" id="gdSimpan" onclick="gdSimpan()" style="display:none">Simpan ke Drive</button>
+    <button class="gdb lite" id="gdMuat" onclick="gdMuat()" style="display:none">Muat dari Drive</button>
+    <button class="gdb lite" id="gdPutus" onclick="gdPutus()" style="display:none">Putuskan sambungan</button>
+    <div id="gdMasa" class="gdm"></div>
+  </div>
+</aside>
+<div class="scrim" onclick="document.body.classList.remove('buka')"></div>
+<div class="content">
+<header class="hd">
+  <button class="menu" aria-label="Buka menu" onclick="document.body.classList.toggle('buka')">☰</button>
+  <div>
+    <h1>Pengiraan Peratusan Pencapaian Pelan Strategik &amp; Business Plan</h1>
+    <p id="sub">Masukkan angka pencapaian dan tekan Simpan.</p>
+  </div>
+</header>
+<main>
+  <div class="bar">
+    <div style="flex:1"></div>
+    <label class="btn noprint">Tahun: <select id="tahunSel" onchange="pilihTahun(this.value)"></select></label>
+    <button class="btn noprint" onclick="tahunBaharu()">+ Tahun baharu</button>
+    <button class="btn noprint warn" onclick="padamTahun()" title="Padam tahun yang dipilih">Padam tahun</button>
+    <button class="btn noprint edbtn" id="btnSunting" onclick="togolSunting()">✎ Sunting aktiviti & sasaran</button>
+    <button class="btn" onclick="window.print()">Cetak / PDF</button>
+    <button class="btn" onclick="eksportCSV()">Eksport CSV</button>
+    <button class="btn" onclick="simpanFail()">Simpan data (.json)</button>
+    <label class="btn">Buka data<input type="file" accept=".json" onchange="bukaFail(this)" hidden></label>
+    <button class="btn warn" id="btnKosong" onclick="kosongkan()">Kosongkan teras ini</button>
+  </div>
+  <div class="cards" id="cards"></div>
+  <datalist id="unitList"><option>%</option><option>kali</option><option>program</option><option>aktiviti</option><option>orang</option><option>peserta</option><option>projek</option><option>kursus</option><option>pelaporan</option><option>mesyuarat</option></datalist>
+  <div id="isi"></div>
+  <div class="legend">
+    <b>Kaedah pengiraan:</b> % aktiviti = Pencapaian ÷ Sasaran × 100, dihadkan pada 100%.
+    % OS = purata % aktiviti dalam OS. % Teras = purata semua aktiviti (setiap aktiviti sama berat).
+    Aktiviti yang belum diisi dikira 0%. Contoh: 1 daripada 4 aktiviti diisi dengan 100%, maka purata OS = 100% ÷ 4 = 25%.<br>
+    % Keseluruhan = purata % semua teras (setiap teras sama berat).<br>
+    <b>Warna:</b> <span class="pill g">≥ 90%</span> <span class="pill y">70–89.9%</span> <span class="pill r">&lt; 70%</span>
+    &nbsp;<span class="saved" id="saved"></span>
+  </div>
+  <div class="simpanbar noprint" id="simpanBar" style="display:none">
+    <span id="statusSimpan"></span>
+    <span style="flex:1"></span>
+    <button class="btn" id="btnBatal" onclick="batalUbah()">Batal perubahan</button>
+    <button class="btn save" id="btnSimpan" onclick="simpanTeras()">💾 Simpan</button>
+  </div>
+</main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script>
+/* =====================================================================
+   DATA TERAS
+   Untuk menambah teras baharu, salin satu blok { id:..., nama:..., os:[...] }
+   dan tambahkan ke dalam senarai TERAS di bawah.
+   unit "%"  : sasaran dan pencapaian dalam peratus (cth 90 bermaksud 90%)
+   unit lain : sasaran dan pencapaian dalam bilangan (cth 3 projek)
+   ===================================================================== */
+const TERAS = [
+{
+  id: "T1",
+  nama: "TERAS 1 : MENINGKATKAN KECEKAPAN TADBIR URUS",
+  os: [
+    { kod:"T1.OS1", nama:"Mentransformasi struktur tadbir urus institusi melalui penggubalan Akta Politeknik dan Kolej Komuniti",
+      rujukan:"KPI POLYCC 2026: Tiada (inisiatif peringkat kebangsaan/JPPKK) · Iltizam 4 (Perundangan POLYCC)",
+      aktiviti:[
+        {a:"Menerapkan amalan tadbir urus institusi melalui kempen kesedaran, jerayawara dan penguatkuasaan program perkongsian pendekatan amalan pengurusan tadbir urus POLIMAS dengan kerjasama institusi luar", t:"3 projek/tahun", s:3, u:"projek"}
+      ]},
+    { kod:"T1.OS2", nama:"Membudayakan pembuatan keputusan berasaskan data",
+      rujukan:"KPI POLYCC 2026: KPI 8 – Skor Kualiti Data POLYCC",
+      aktiviti:[
+        {a:"Mengisi borang permohonan penyelidikan sebelum staf menyertai/menjalani penyelidikan, pertandingan inovasi, persidangan", t:"100%", s:100, u:"%"},
+        {a:"Memastikan staf mengemaskini RMS SPID selepas melaksanakan kajian penyelidikan dan inovasi", t:"80%", s:80, u:"%"},
+        {a:"Penyediaan Laporan Aset Tak Alih Kerajaan (Sukuan 1-4)", t:"4 kali/tahun", s:4, u:"kali"},
+        {a:"Mengemaskini pangkalan data institusi secara bersepadu (MYMOHES) bagi menyokong pengukuran Skor Kualiti Data POLYCC", t:"1 pelaporan/tahun", s:1, u:"pelaporan"}
+      ]},
+    { kod:"T1.OS3", nama:"Mengoptimumkan pengurusan sumber kewangan dan aset",
+      rujukan:"KPI POLYCC 2026: KPI 11 (Prestasi Perbelanjaan Mengurus B64), KPI 12 (Pembayaran Bil & Tuntutan dalam 7 Hari) · Iltizam 5",
+      aktiviti:[
+        {a:"Memastikan prestasi perbelanjaan mengurus (B64) mencapai 100% sehingga hujung tahun", t:"100%", s:100, u:"%"},
+        {a:"Memastikan prestasi pembayaran bil dalam tempoh 7 hari selepas dokumen lengkap diterima", t:"100%", s:100, u:"%"},
+        {a:"Mematuhi tatacara pengurusan kewangan dalam pengauditan dan naziran tahunan", t:"90%", s:90, u:"%"},
+        {a:"Memastikan tiada pembayaran di bawah AP58(a)", t:"100%", s:100, u:"%", nota:"Masukkan % pembayaran yang BUKAN di bawah AP58(a)."},
+        {a:"Memastikan pematuhan Kerajaan 7.2/2022 – Local Order (LO) dikeluarkan 7 hari sebelum pelaksanaan program/aktiviti", t:"90%", s:90, u:"%"},
+        {a:"Memastikan semua aset alih, aset tak ketara, aset biologi (hidup) diperiksa", t:"100%", s:100, u:"%"},
+        {a:"Memantau pengurusan aset kerajaan melalui Mesyuarat Jawatankuasa Pengurusan Aset Kerajaan (JKPAK)", t:"4 kali/tahun", s:4, u:"kali"},
+        {a:"Penyenggaraan infrastruktur/bangunan/peralatan/kenderaan mengikut peruntukan dan kelulusan peruntukan (2 hari agih, 7 hari tindakan) dan penyelenggaraan berkala", t:"100%", s:100, u:"%"},
+        {a:"Penyenggaraan infrastruktur/bangunan/peralatan/kenderaan mengikut aduan dan kelulusan peruntukan (2 hari agih, 7 hari tindakan) dan penyelenggaraan berkala", t:"85%", s:85, u:"%"},
+        {a:"Memantau pengurusan kewangan melalui Mesyuarat JK Pengurusan Kewangan dan Akaun (JPKA)", t:"4 kali/tahun", s:4, u:"kali"}
+      ]},
+    { kod:"T1.OS4", nama:"Mengharmonikan sistem jaminan kualiti dan akreditasi selaras dengan COPTPA",
+      rujukan:"KPI POLYCC 2026: Tiada (dipantau melalui akreditasi program)",
+      aktiviti:[
+        {a:"Penyediaan laporan/dokumen bagi tujuan akreditasi program", t:"2 program/tahun", s:2, u:"program"},
+        {a:"Penyediaan laporan analisis CORR dan PLORR serta pembentangan pencapaian program", t:"2 kali/semester", s:2, u:"kali", nota:"CORR dan PLORR disediakan serentak (1 laporan setiap semester). 2 semester setahun, sasaran tahunan = 2 kali."},
+        {a:"Taklimat/Bengkel berkaitan jaminan kualiti dan akreditasi program", t:"2 kali/tahun", s:2, u:"kali"},
+        {a:"Pelaksanaan Audit Dalaman MS ISO 9001:2015", t:"1 kali/tahun (setiap satu)", s:1, u:"kali"},
+        {a:"Mesyuarat Kajian Semula Pengurusan", t:"1 mesyuarat/setahun", s:1, u:"mesyuarat"},
+        {a:"Penilaian Pelaksanaan Program oleh Panel Penilai Luar (External Examiner)", t:"4 program/tahun", s:4, u:"program"},
+        {a:"Pengurusan penilaian/lawatan akreditasi program", t:"2 program/tahun", s:2, u:"program"},
+        {a:"Pengurusan audit oleh badan pensijilan", t:"1 kali/tahun", s:1, u:"kali"}
+      ]}
+  ]
+}
+/* Teras seterusnya: salin format blok di atas */
+,{
+  id: "T2",
+  nama: "TERAS 2 : MEMPERKASAKAN PROGRAM TVET BERNILAI TINGGI",
+  os: [
+    { kod:"T2.OS1", nama:"Menjajarkan penawaran program pengajian dan latihan dengan sektor HGHV serta sektor strategik berimpak tinggi",
+      rujukan:"KPI POLYCC 2026: KPI 15 (Skor Prestasi COT), KPI 16 (Skor Prestasi IOC) · Iltizam 11 (Memperkasa Penawaran Program)",
+      aktiviti:[
+        {a:"Mengadakan mesyuarat bersama penasihat program bagi mendapatkan maklum balas industri berkaitan kurikulum sedia ada", t:"1 kali/program/tahun", s:100, u:"%", nota:"Andaian: masukkan % program yang telah mengadakan mesyuarat (sasaran 100% program)."},
+        {a:"Pencapaian 7 elemen KPI Centre of Technology (CoT)", t:"80%", s:80, u:"%"},
+        {a:"Menyediakan khidmat kepakaran dalam bidang Centre of Technology (CoT) kepada agensi/industri/komuniti setempat", t:"3 aktiviti/tahun", s:3, u:"aktiviti"}
+      ]},
+    { kod:"T2.OS2", nama:"Memperluas akses kepada pendidikan fleksibel",
+      rujukan:"KPI POLYCC 2026: KPI 19 (Bilangan Modul Kursus PSH Berstruktur) · Iltizam 11",
+      aktiviti:[
+        {a:"Mempelbagaikan kursus-kursus PSH yang memenuhi keperluan komuniti setempat/antarabangsa (JKM, JKA, JKE, JP, JPA, JTMK, JMSK, ULPL)", t:"850 peserta", s:850, u:"peserta"},
+        {a:"Memperluas promosi program sepenuh masa dan program PSH (Website, Facebook, Flyers/Brochure, Banner/Poster)", t:"12 promosi/tahun (3 setiap sukuan)", s:12, u:"promosi", nota:"Sasaran tahunan 12 promosi, iaitu 3 promosi setiap sukuan (4 sukuan)."},
+        {a:"Mempelbagaikan program reskilling dan upskilling kepada pekerja industri berkeutamaan TVET 4.0", t:"2 program/tahun", s:2, u:"program"}
+      ]},
+    { kod:"T2.OS3", nama:"Meningkatkan nilai kebolehpasaran graduan",
+      rujukan:"KPI POLYCC 2026: KPI 2 (Peratus Pelajar Tahun Akhir Menyertai Program Intervensi Kebolehpasaran Graduan) · Iltizam 11",
+      aktiviti:[
+        {a:"Penulisan Resume dan Persediaan Menghadapi Temu duga untuk pelajar semester akhir", t:"2 program", s:2, u:"program"},
+        {a:"Karnival Kerjaya/Hari Bersama Industri", t:"1 karnival", s:1, u:"karnival"},
+        {a:"Taklimat sistem SKPG-TVET", t:"1 taklimat", s:1, u:"taklimat"},
+        {a:"Peratus pelajar tamat dalam tempoh (GOT)", t:"GOT 75%", s:75, u:"%"},
+        {a:"Merancang dan melaksanakan program pembangunan/bimbingan kerjaya", t:"2 kali/tahun", s:2, u:"kali"},
+        {a:"Mengadakan pensijilan profesional/kemahiran/kompetensi sebagai sijil tambahan untuk meningkatkan kebolehpasaran graduan", t:"1 pensijilan/tahun", s:1, u:"pensijilan"},
+        {a:"Proses penempatan ke atas pelajar yang layak dan diperakukan untuk menjalani LI pada satu-satu semester bagi suatu tempoh yang ditetapkan", t:"100%", s:100, u:"%"},
+        {a:"Proses pemantauan pelajar semasa LI sama ada secara bersemuka sepenuhnya atau secara hibrid oleh politeknik asal atau mengikut zon", t:"100%", s:100, u:"%"},
+        {a:"Proses penilaian selepas pelajar tamat LI: i. Keputusan Lulus", t:"98%", s:98, u:"%"},
+        {a:"Proses penilaian selepas pelajar tamat LI: ii. Keputusan Cemerlang dan Sangat Cemerlang", t:"50%", s:50, u:"%"}
+      ]},
+    { kod:"T2.OS4", nama:"Mengintegrasikan teknologi memuncul dan digital termaju dalam kurikulum POLYCC",
+      rujukan:"KPI POLYCC 2026: KPI 14 (Bilangan Bahan Pembelajaran Digital – Imersif dan AI) · Iltizam 11",
+      aktiviti:[
+        {a:"Pembangunan bahan Interaktif e-Book (ada elemen AR)", t:"5", s:5, u:"bahan"},
+        {a:"Pembangunan bahan Video PdP / VR / Video 360 / Video Dokumentari", t:"3", s:3, u:"bahan"},
+        {a:"Pembangunan Micro-Credentials (MC) Mandiri", t:"3", s:3, u:"MC"},
+        {a:"Pembangunan bahan video PdP menggunakan teknologi AI", t:"3", s:3, u:"video"},
+        {a:"Platform CIDOS/LMS/MOOC – Blended Learning Index (BLX)", t:"Min 50% jumlah kursus", s:50, u:"%"},
+        {a:"Memastikan bilik TeCC digunakan secara berkesan dalam PdP abad ke-21 (min 71% @ 3 bintang)", t:"Min 71%", s:71, u:"%"},
+        {a:"Memperluas rangkaian tanpa wayar (wifi) ke seluruh kampus (perpustakaan & kamsis)", t:"95%", s:95, u:"%"}
+      ]}
+  ]
+}
+,{
+  id: "T3",
+  nama: "TERAS 3 : MEMPERKUKUH KOLABORASI PINTAR",
+  os: [
+    { kod:"T3.OS1", nama:"Menginstitusikan kerjasama strategik industri-akademia",
+      rujukan:"KPI POLYCC 2026: KPI 17 (Bilangan Industri Menghasilkan Kolaborasi Berimpak Tinggi)",
+      aktiviti:[
+        {a:"Mengenal pasti dan menjalin hubungan kerjasama dengan industri/agensi/NGO/sektor awam & swasta melalui dokumen persetujuan (MoU/MoA/NoC/LoI) – JKE, JKM, JKA, JTMK, JP", t:"5 kolaborasi/tahun", s:5, u:"kolaborasi"},
+        {a:"Memastikan jaringan kolaborasi berimpak tinggi dilaksanakan secara aktif (LI berstruktur, penempatan SIP staf, sumbangan peralatan/dana, perkongsian ilmu CEO@POLYCC)", t:"6 industri/tahun", s:6, u:"industri"},
+        {a:"Mengadakan aktiviti memperkasa program pengajian bersama JPI", t:"1 aktiviti/jabatan/tahun", s:100, u:"%", nota:"Andaian: masukkan % jabatan yang telah melaksanakan (sasaran 100% jabatan)."},
+        {a:"Mengadakan mesyuarat bersama JPI", t:"1 mesyuarat/tahun", s:1, u:"mesyuarat"},
+        {a:"Mengadakan aktiviti/program dengan industri untuk lawatan kerja/perkongsian ilmu/webinar", t:"1 aktiviti/jabatan/tahun", s:100, u:"%", nota:"Andaian: masukkan % jabatan yang telah melaksanakan (sasaran 100% jabatan)."}
+      ]},
+    { kod:"T3.OS2", nama:"Memperluas jaringan pengantarabangsaan dan diplomasi pendidikan",
+      rujukan:"KPI POLYCC 2026: Tiada · Iltizam 13 (Memperhebat Pengantarabangsaan)",
+      aktiviti:[
+        {a:"Mengadakan program yang melibatkan pertukaran budaya dengan institusi luar negara", t:"1 program/tahun", s:1, u:"program"},
+        {a:"Bilangan peserta program mobiliti pelajar – inbound atau outbound", t:"5 peserta/tahun", s:5, u:"peserta"}
+      ]},
+    { kod:"T3.OS3", nama:"Memperkasa ekosistem kolaborasi berasaskan Model Heliks Kuintupel",
+      rujukan:"KPI POLYCC 2026: Tiada",
+      aktiviti:[
+        {a:"Melaksanakan sekurang-kurangnya satu aktiviti/program utama institusi bersama Jawatankuasa Penasihat Industri (JPI) dengan melibatkan wakil media bagi tujuan liputan dan hebahan", t:"1 liputan/tahun", s:1, u:"liputan"},
+        {a:"Melaksanakan aktiviti CSR/kolaborasi komuniti dengan melibatkan agensi kerajaan/tempatan", t:"1 aktiviti/tahun", s:1, u:"aktiviti"}
+      ]},
+    { kod:"T3.OS4", nama:"Meningkatkan penglibatan komuniti melalui program pemindahan ilmu dan inovasi sosial",
+      rujukan:"KPI POLYCC 2026: Tiada",
+      aktiviti:[
+        {a:"Mengadakan program atau aktiviti CSR dengan komuniti setempat dan global – JP, JKE, JPA, JMSK, JKM, JTMK, JKA", t:"1 program/jabatan", s:100, u:"%", nota:"Andaian: masukkan % jabatan yang telah melaksanakan (sasaran 100% jabatan)."},
+        {a:"Mengadakan program/aktiviti sukarelawan CSR dengan komuniti atau institusi", t:"2 kali/tahun", s:2, u:"kali", nota:"PDF mencatatkan 1 telah dilaksanakan."},
+        {a:"Program CSR bersama alumni", t:"2 aktiviti/tahun", s:2, u:"aktiviti"}
+      ]}
+  ]
+}
+,{
+  id: "T4",
+  nama: "TERAS 4 : MEMANTAPKAN BAKAT BERPRESTASI TINGGI",
+  os: [
+    { kod:"T4.OS1", nama:"Membangunkan kompetensi warga kerja yang kalis masa hadapan",
+      rujukan:"KPI POLYCC 2026: KPI 13 (Peratus Pensyarah Kursus Teras Bidang Memiliki Kemahiran Industri)",
+      aktiviti:[
+        {a:"Sangkutan Industri Pensyarah/Latihan Sangkutan Industri", t:"20 orang", s:20, u:"orang"},
+        {a:"Pensijilan profesional/Kompetensi/Industri", t:"50% bil. staf akademik", s:50, u:"%"},
+        {a:"Keanggotaan staf dalam badan profesional (BEM, MBOT, ACCA, Surveyor dll)", t:"20% bil. staf akademik", s:20, u:"%"},
+        {a:"Melaksanakan Kursus Multiskilling / Program Peningkatan Kemahiran (PPK) / Kursus Profesional Industrial Certification (PIC)", t:"2 kursus/tahun", s:2, u:"kursus"},
+        {a:"Memastikan semua staf menghadiri Kursus Dalam Perkhidmatan (KUDAP) atau kursus kepimpinan INTAN/AKEPT", t:"40 jam/staf", s:100, u:"%", nota:"Andaian: masukkan % staf yang mencapai 40 jam (sasaran 100% staf)."}
+      ]},
+    { kod:"T4.OS2", nama:"Mewujudkan laluan kerjaya yang fleksibel dan pelbagai",
+      rujukan:"KPI POLYCC 2026: Tiada · Iltizam 12 (Gaji Bermaruah dan Bekerja Dalam Bidang)",
+      aktiviti:[
+        {a:"Taklimat dan pelaksanaan sistem SKPG-TVET untuk penjejakan destinasi kerjaya graduan", t:"1 taklimat/tahun", s:1, u:"taklimat"},
+        {a:"Menyediakan program bimbingan laluan kerjaya (career pathway guidance) mengikut bidang pengajian bersama alumni/industri", t:"1 program/tahun", s:1, u:"program"}
+      ]},
+    { kod:"T4.OS3", nama:"Membudayakan prestasi tinggi yang dipacu matlamat",
+      rujukan:"KPI POLYCC 2026: Tiada · Iltizam 12",
+      aktiviti:[
+        {a:"Laporan peratus graduan bekerja dalam bidang pengajian (job-field match) melalui SKPG-TVET", t:"50%", s:50, u:"%"}
+      ]},
+    { kod:"T4.OS4", nama:"Memperkukuh ekosistem kesejahteraan holistik",
+      rujukan:"KPI POLYCC 2026: KPI 7 (Bilangan Program Kesejahteraan Mental dan Fizikal Warga POLYCC) · Iltizam 9 (Minda Pasukan Yang Positif)",
+      aktiviti:[
+        {a:"Mengadakan program bagi memupuk penghayatan kesepunyaan organisasi (Kursus Pemantapan Organisasi, Gotong Royong/Hari Keluarga)", t:"2 program/tahun", s:2, u:"program"},
+        {a:"Mengadakan program perkongsian ilmu, motivasi diri atau kerohanian (webinar, wacana/forum sempena hari kebesaran Islam)", t:"4 kali/tahun", s:4, u:"kali"},
+        {a:"Menyelaras dan melaksanakan program pembangunan/pencegahan/pemulihan psikologi", t:"8 kali/tahun", s:8, u:"kali"},
+        {a:"Mengadakan sesi perkongsian psikologi", t:"4 sesi kongsi", s:4, u:"sesi"},
+        {a:"Menjalankan perkhidmatan sesi kaunseling/bimbingan", t:"121 sesi", s:121, u:"sesi"},
+        {a:"Melaksanakan pentadbiran Ujian Psikologi", t:"500 orang", s:500, u:"orang"},
+        {a:"Melaksanakan amalan budaya kerja selamat berdasarkan OSH (audit dalaman, mesyuarat JK OSH)", t:"8 kali/tahun", s:8, u:"kali"},
+        {a:"Melaksanakan budaya kerja selamat OSH (latihan pencegahan kebakaran)", t:"1 kali/tahun", s:1, u:"kali"},
+        {a:"Memantau perkhidmatan sokongan kontrak luar (kebersihan, keceriaan, keselamatan) melalui Mesyuarat JK 3K", t:"2 pelaporan/tahun", s:2, u:"pelaporan"}
+      ]}
+  ]
+}
+,{
+  id: "T5",
+  nama: "TERAS 5 : MEMBANGUNKAN PEMBELAJAR HOLISTIK",
+  os: [
+    { kod:"T5.OS1", nama:"Melahirkan graduan yang seimbang dan beradab",
+      rujukan:"KPI POLYCC 2026: KPI 1 (Peratus Kebolehpasaran Graduan), KPI 5 (Bilangan Program Pembangunan Pelajar Berciri Holistik)",
+      aktiviti:[
+        {a:"Menggalakkan pelajar menghasilkan Projek Akhir interdisiplin (JKM/JKE/JKA) ke arah TVET 4.0", t:"1 projek/tahun", s:1, u:"projek"},
+        {a:"Melibatkan Penasihat Industri/Program sebagai panel penilai Hari Persembahan Projek Pelajar", t:"18 orang panel/semester", s:36, u:"orang", nota:"Andaian: 2 semester setahun, sasaran tahunan = 36 orang panel."},
+        {a:"Memastikan Penilaian Projek Akhir dinilai secara individu mengikut garis panduan ETAC", t:"100%", s:100, u:"%"},
+        {a:"Mengadakan program berimpak tinggi bagi program kepimpinan/kemahiran", t:"1 kali/tahun", s:1, u:"kali"},
+        {a:"Mengadakan aktiviti Pusat Sukan Tumpuan (PST) Sofbol yang mendapat pengiktirafan kebangsaan/antarabangsa", t:"1 kali/tahun (5 aktiviti)", s:5, u:"aktiviti", nota:"Andaian: sasaran diukur sebagai 5 aktiviti."},
+        {a:"Latihan berpusat menghadapi kejohanan sukan kebangsaan/antarabangsa", t:"1 kali/tahun", s:1, u:"kali"}
+      ]},
+    { kod:"T5.OS2", nama:"Membentuk minda keusahawanan dan inovatif",
+      rujukan:"KPI POLYCC 2026: KPI 3 (Bilangan Projek Keusahawanan Pelajar Berasaskan Penyelesaian Masalah Komuniti)",
+      aktiviti:[
+        {a:"Melaksanakan kursus teras keusahawanan di semua jabatan akademik; POLIMAS Entrepreneurial Pitching Competition (PEPCi)", t:"2 kursus/tahun", s:2, u:"kursus"},
+        {a:"Melaksanakan program untuk menjana pekerjaan/pendapatan pelajar (Pusat Latihan Keusahawanan/Dataran Keusahawanan, kursus teras keusahawanan)", t:"2 program/tahun", s:2, u:"program"},
+        {a:"Program/lawatan kerja pendedahan kemahiran bersama agensi luar (taklimat, bual bicara pakar, keusahawanan sosial/lawatan IKS, PEPCi panel luar)", t:"2 kali/tahun", s:2, u:"kali"},
+        {a:"Penglibatan pelajar dalam menjalankan perniagaan menggunakan platform digital (e-commerce)", t:"1% jumlah pelajar/tahun", s:1, u:"%"}
+      ]},
+    { kod:"T5.OS3", nama:"Memperkasa kemahiran insaniah dan kepimpinan",
+      rujukan:"KPI POLYCC 2026: KPI 4 (Bilangan Pelajar Berjaya ke Peringkat Kebangsaan atau Antarabangsa)",
+      aktiviti:[
+        {a:"Penglibatan pelajar menyertai pertandingan peringkat kebangsaan/antarabangsa (JKM, JKE, JKA, JP, JTMK)", t:"10 orang/tahun", s:10, u:"orang"}
+      ]},
+    { kod:"T5.OS4", nama:"Menyediakan akses pembelajaran yang inklusif",
+      rujukan:"KPI POLYCC 2026: KPI 9 (Peratus Pelajar Mendaftar di Kolej Komuniti), KPI 10 (Peratus Enrolmen Pelajar Politeknik) · Iltizam 8",
+      aktiviti:[
+        {a:"Kemasukan pelajar lepasan SPM ambilan perdana ke politeknik", t:"85%", s:85, u:"%"},
+        {a:"Menyertai aktiviti promosi bersama Kerajaan Negeri Kedah, sekolah sekitar (SPM/sekolah angkat), Karnival Jom Masuk IPTA/taklimat kemasukan", t:"1 kali/tahun", s:1, u:"kali"}
+      ]}
+  ]
+}
+,{
+  id: "T6",
+  nama: "TERAS 6 : MENYEDIAKAN EKOSISTEM LESTARI",
+  os: [
+    { kod:"T6.OS1", nama:"Mentransformasi kampus ke arah kelestarian alam sekitar",
+      rujukan:"KPI POLYCC 2026: Tiada (dipantau melalui inisiatif Go-Green institusi) · Iltizam 7 (Pembudayaan Kemampanan)",
+      aktiviti:[
+        {a:"Memantapkan pelaksanaan inisiatif kampus hijau", t:"2 kali/tahun", s:2, u:"kali"},
+        {a:"Mengadakan kempen kesedaran dan penerapan Budaya Hijau", t:"2 kali/tahun", s:2, u:"kali"}
+      ]},
+    { kod:"T6.OS2", nama:"Mempertingkatkan infrastruktur dan infostruktur digital",
+      rujukan:"KPI POLYCC 2026: Tiada · Iltizam 10 (Naik Taraf dan Pembaikan)",
+      aktiviti:[
+        {a:"Menyediakan kemudahan dan perkhidmatan digital perpustakaan (KOHA, Digital Repository/Dspace, Library Portal, u-Pustaka, Emerald Insight, IEEE, Springer)", t:"4 jenis sumber", s:4, u:"jenis"},
+        {a:"Menjalankan penyenggaraan infrastruktur/bangunan/peralatan/mesin/kenderaan dan pemantauan kebersihan bangunan/kawasan", t:"85%", s:85, u:"%"},
+        {a:"Mengemas kini dan menyemak semula keperluan peralatan PdP institusi", t:"2 kali/tahun", s:2, u:"kali"}
+      ]},
+    { kod:"T6.OS3", nama:"Mempelbagaikan sumber kewangan institusi",
+      rujukan:"KPI POLYCC 2026: Tiada",
+      aktiviti:[
+        {a:"Menawarkan pusat rujukan bidang CoT kepada agensi/industri komersial setempat sebagai sumber penjanaan pendapatan", t:"3 agensi/tahun", s:3, u:"agensi"},
+        {a:"Mengadakan program RDICE", t:"1 program/tahun", s:1, u:"program"},
+        {a:"Menjalankan program PSH", t:"3 program/tahun", s:3, u:"program"}
+      ]},
+    { kod:"T6.OS4", nama:"Menyediakan persekitaran yang kondusif, selamat, dan inklusif",
+      rujukan:"KPI POLYCC 2026: Tiada · Iltizam 6 (Pemerkasaan 6K)",
+      aktiviti:[
+        {a:"Melaksanakan program EKSA", t:"1 kali/tahun", s:1, u:"kali"},
+        {a:"Melaksanakan budaya kerja selamat OSH", t:"4 kali/tahun", s:4, u:"kali"},
+        {a:"Melaksanakan mesyuarat JK 3K bersama kontraktor sokongan", t:"1 pelaporan/tahun", s:1, u:"pelaporan"}
+      ]}
+  ]
+}
+,{
+  id: "T7",
+  nama: "TERAS 7 : MEMBUDAYAKAN RDICE BERTANGGUNGJAWAB",
+  os: [
+    { kod:"T7.OS1", nama:"Memastikan amalan penyelidikan, pembangunan, inovasi dan pengkomersialan yang beretika dan bertanggungjawab",
+      rujukan:"KPI POLYCC 2026: Tiada",
+      aktiviti:[
+        {a:"Memperkasakan RDICE yang mematuhi tatacara etika penyelidikan dan inovasi", t:"70%", s:70, u:"%"}
+      ]},
+    { kod:"T7.OS2", nama:"Memacu penyelidikan dan inovasi yang berorientasikan misi",
+      rujukan:"KPI POLYCC 2026: KPI 18 (Bilangan Projek RDICE Diaplikasikan kepada Pemegang Taruh)",
+      aktiviti:[
+        {a:"Membangunkan kumpulan penyelidikan pelbagai bidang (projek/kajian, projek inovasi, geran penyelidikan)", t:"4 geran/tahun", s:4, u:"geran"},
+        {a:"Menganjurkan/menyertai program R&D&I&C melibatkan industri/agensi/IPTA/IPTS/komuniti (iCompEx)", t:"1 kali/tahun", s:1, u:"kali"},
+        {a:"Melaksanakan penyelidikan berasaskan penglibatan komuniti/industri", t:"1 penyelidikan/jabatan/tahun", s:100, u:"%", nota:"Andaian: masukkan % jabatan yang telah melaksanakan (sasaran 100% jabatan)."},
+        {a:"Bilangan kertas ilmiah pensyarah (e-jurnal Polimas-JTVE; e-jurnal JPPKK) di peringkat zon/kebangsaan/antarabangsa", t:"31 kertas", s:31, u:"kertas"},
+        {a:"Penyediaan kursus celik penyelidikan, pembangunan, inovasi dan pengkomersilan (R&D&I&C)", t:"2 kursus/tahun", s:2, u:"kursus"},
+        {a:"Memperkukuhkan jaringan dengan agensi luar/universiti awam/universiti swasta bagi peluang penyelidikan, inovasi dan pengkomersilan", t:"3 projek/tahun", s:3, u:"projek"}
+      ]},
+    { kod:"T7.OS3", nama:"Menggiatkan pengkomersialan produk inovasi dan harta intelek",
+      rujukan:"KPI POLYCC 2026: Tiada",
+      aktiviti:[
+        {a:"Menghasilkan inovasi produk/perkhidmatan yang diaplikasikan (Surat Pengesahan produk, Pendaftaran Harta Intelek, Laporan produk diaplikasi)", t:"2 produk/tahun", s:2, u:"produk"}
+      ]},
+    { kod:"T7.OS4", nama:"Memperkukuh ekosistem inovasi sosial",
+      rujukan:"KPI POLYCC 2026: Tiada",
+      aktiviti:[
+        {a:"Memberi pengiktirafan dan insentif kepada staf cemerlang R&D&I&C – Hari Akademia (Anugerah Inovasi & Penyelidikan, Anugerah Penerbitan, Anugerah Keusahawanan)", t:"3 kategori/tahun", s:3, u:"kategori"}
+      ]}
+  ]
+}
+,{
+  id: "T8",
+  nama: "TERAS 8 : MEMPERHEBAT KECEKAPAN KOMUNIKASI",
+  os: [
+    { kod:"T8.OS1", nama:"Melonjakkan jenama dan imej POLYCC",
+      rujukan:"KPI POLYCC 2026: Tiada · Iltizam 1 (Penjenamaan Pendidikan Teknikal & Profesional)",
+      aktiviti:[
+        {a:"Mempromosikan POLIMAS melalui media sosial/digital", t:"180 hebahan", s:180, u:"hebahan"},
+        {a:"Menyediakan Video Success Story", t:"1 video/tahun", s:1, u:"video"}
+      ]},
+    { kod:"T8.OS2", nama:"Memperkemas sistem komunikasi dalaman dan luaran",
+      rujukan:"KPI POLYCC 2026: Tiada · Iltizam 2 (Komunikasi Strategik)",
+      aktiviti:[
+        {a:"Memperluas promosi program sepenuh masa dan program PSH (Website POLIMAS, Facebook, Flyers/Brochure, Banner/Poster)", t:"3 promosi/tahun", s:3, u:"promosi"}
+      ]},
+    { kod:"T8.OS3", nama:"Meningkatkan keterlihatan global institusi",
+      rujukan:"KPI POLYCC 2026: KPI 6 (Bilangan Pengiktirafan daripada Badan/Agensi Kebangsaan/Antarabangsa)",
+      aktiviti:[
+        {a:"Penarafan UI GreenMetric World University Rankings", t:"1 pengiktirafan/tahun", s:1, u:"pengiktirafan"},
+        {a:"Audit Persijilan Semula MS ISO 9001:2015 oleh SIRIM", t:"1 pengiktirafan/tahun", s:1, u:"pengiktirafan"}
+      ]},
+    { kod:"T8.OS4", nama:"Memperkukuh libat urus dengan pemegang taruh melalui saluran komunikasi dua hala yang responsif",
+      rujukan:"KPI POLYCC 2026: Tiada",
+      aktiviti:[
+        {a:"Dialog Jawatankuasa Penasihat Industri (JPI)/CEO Faculty", t:"1 dialog/tahun", s:1, u:"dialog"},
+        {a:"Melibatkan alumni dalam aktiviti/program institusi", t:"6 aktiviti/tahun", s:6, u:"aktiviti"}
+      ]}
+  ]
+}
+];
+
+/* ===================== LOGIK APLIKASI ===================== */
+const KUNCI_V1 = "pencapaian_pelan_strategik_v1";
+const KUNCI = "pencapaian_pelan_strategik_v2";
+const TAHUN_ASAL = "2026";
+const UTAMA = "UTAMA";
+const $ = id => document.getElementById(id);
+const klon = o => JSON.parse(JSON.stringify(o));
+const purata = arr => arr.length ? arr.reduce((x, y) => x + y, 0) / arr.length : null;
+const fmt = p => p == null ? "–" : (p * 100).toFixed(1) + "%";
+const kelas = p => p == null ? "x" : p >= 0.9 ? "g" : p >= 0.7 ? "y" : "r";
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const kodOS = (t, oi) => `${t.id}.OS${oi + 1}`;
+const namaPendek = t => t.id.replace("T", "Teras ");
+
+/* Struktur asal (lalai) tanpa angka pencapaian */
+const strukturAsal = () => klon(TERAS).map(t => ({ id: t.id, nama: t.nama,
+  os: t.os.map(o => ({ nama: o.nama, rujukan: o.rujukan || "", aktiviti: o.aktiviti.map(a => ({ a: a.a, t: a.t, s: a.s, u: a.u, nota: a.nota || "", p: null })) })) }));
+
+/* Tukar data versi lama (nilai mengikut kod "T1.OS1#1") ke dalam struktur */
+function dariV1(nilai) {
+  const st = strukturAsal();
+  st.forEach(t => t.os.forEach((o, oi) => o.aktiviti.forEach((a, ai) => {
+    const v = nilai[`${t.id}.OS${oi + 1}#${ai + 1}`];
+    if (v !== undefined && v !== null && v !== "") a.p = Number(v);
+  })));
+  return st;
+}
+
+function muatDB() {
+  try { const d = JSON.parse(localStorage.getItem(KUNCI)); if (d && d.versi === 2 && d.tahun) return d; } catch {}
+  const db = { versi: 2, tahunAktif: TAHUN_ASAL, aktif: UTAMA, tahun: {} };
+  let v1 = null; try { v1 = JSON.parse(localStorage.getItem(KUNCI_V1)); } catch {}
+  if (v1 && v1.nilai) { const th = String(v1.tahun || TAHUN_ASAL); db.tahun[th] = { teras: dariV1(v1.nilai) }; db.tahunAktif = th; }
+  else db.tahun[TAHUN_ASAL] = { teras: strukturAsal() };
+  return db;
+}
+let DB = muatDB();
+/* Pembetulan: promosi program T2.OS2 – sasaran tahunan 12 (3 setiap sukuan), bukan 24 */
+Object.values(DB.tahun).forEach(y => y.teras.forEach(t => t.os.forEach(o => o.aktiviti.forEach(a => {
+  if (/^Memperluas promosi program sepenuh masa/.test(a.a) && a.s === 24 && /sasaran tahunan = 24 promosi/.test(a.nota || "")) {
+    a.s = 12; a.t = "12 promosi/tahun (3 setiap sukuan)"; a.nota = "Sasaran tahunan 12 promosi, iaitu 3 promosi setiap sukuan (4 sukuan).";
+  }
+}))));
+/* Pembetulan: CORR & PLORR ialah satu laporan serentak, sasaran tahunan 2 kali (bukan 4) */
+Object.values(DB.tahun).forEach(y => y.teras.forEach(t => t.os.forEach(o => o.aktiviti.forEach(a => {
+  if (/CORR dan PLORR/.test(a.a) && a.s === 4 && /sasaran tahunan = 4 kali/.test(a.nota || "")) {
+    a.s = 2; a.nota = "CORR dan PLORR disediakan serentak (1 laporan setiap semester). 2 semester setahun, sasaran tahunan = 2 kali.";
+  }
+}))));
+let aktif = DB.aktif || UTAMA;
+let sunting = false;
+const TS = () => DB.tahun[DB.tahunAktif].teras;
+const terasAktif = () => TS().find(t => t.id === aktif);
+if (aktif !== UTAMA && !terasAktif()) aktif = UTAMA;
+
+function peratus(a) {
+  if (a.p === null || a.p === undefined || a.p === "" || isNaN(a.p)) return null;
+  const s = Number(a.s);
+  if (!s || s <= 0) return null;
+  return Math.min(Number(a.p) / s, 1);
+}
+
+function kira(teras) {
+  const semua = [], osHasil = [];
+  let capai = 0, jumlah = 0;
+  teras.os.forEach((os, oi) => {
+    const ps = [];
+    os.aktiviti.forEach(a => {
+      jumlah++;
+      const p = peratus(a);
+      if (p != null) { ps.push(p); semua.push(p); if (p >= 1) capai++; }
+    });
+    const n = os.aktiviti.length;
+    /* Aktiviti yang belum diisi dikira 0%: purata = jumlah % ÷ bilangan SEMUA aktiviti */
+    osHasil.push({ kod: kodOS(teras, oi), p: n ? ps.reduce((x, y) => x + y, 0) / n : null, ada: ps.length, n, jum: ps.reduce((x, y) => x + y, 0) });
+  });
+  return { teras: jumlah ? semua.reduce((x, y) => x + y, 0) / jumlah : null, jumP: semua.reduce((x, y) => x + y, 0), alt: purata(osHasil.filter(o => o.p != null).map(o => o.p)), osHasil, ada: semua.length, jumlah, capai };
+}
+
+/* ---------- Simpan (manual melalui butang) ---------- */
+let ubah = false;
+function simpan(mesej) {
+  DB.aktif = aktif;
+  localStorage.setItem(KUNCI, JSON.stringify(DB));
+  ubah = false; paparStatus();
+  $("saved").textContent = "Kali terakhir disimpan: " + new Date().toLocaleString("ms-MY");
+  if (mesej) toast(mesej);
+  if (mesej && gdOn()) gdSimpan(true);
+}
+function tanda() { ubah = true; paparStatus(); }
+function paparStatus() {
+  const bar = $("simpanBar"); if (!bar) return;
+  bar.style.display = aktif === UTAMA ? "none" : "";
+  bar.classList.toggle("dirty", ubah);
+  $("statusSimpan").textContent = ubah ? "⚠ Ada perubahan yang belum disimpan" : "✓ Semua perubahan telah disimpan";
+  $("btnSimpan").disabled = !ubah; $("btnBatal").style.display = ubah ? "" : "none";
+}
+function simpanTeras() {
+  const t = terasAktif();
+  simpan(`Data ${t ? namaPendek(t) : ""} tahun ${DB.tahunAktif} telah disimpan.`);
+}
+function batalUbah() {
+  if (!confirm("Batalkan semua perubahan yang belum disimpan?")) return;
+  DB = muatDB(); ubah = false; if (aktif !== UTAMA && !terasAktif()) aktif = UTAMA; lukis(); paparStatus();
+}
+function bolehTinggal() {
+  if (!ubah) return true;
+  if (confirm("Ada perubahan yang belum disimpan.\n\nOK = Simpan dan teruskan\nCancel = Kekal di halaman ini")) { simpanTeras(); return true; }
+  return false;
+}
+let tTimer;
+function toast(m) { const el = $("toast"); el.textContent = m; el.classList.add("show"); clearTimeout(tTimer); tTimer = setTimeout(() => el.classList.remove("show"), 2600); }
+window.addEventListener("beforeunload", e => { if (ubah) { e.preventDefault(); e.returnValue = ""; } });
+
+/* ---------- Tahun ---------- */
+function lukisTahun() {
+  const senarai = Object.keys(DB.tahun).sort();
+  $("tahunSel").innerHTML = senarai.map(y => `<option ${y === DB.tahunAktif ? "selected" : ""}>${esc(y)}</option>`).join("");
+}
+function pilihTahun(y) { if (!bolehTinggal()) { lukisTahun(); return; } DB.tahunAktif = y; sunting = false; if (aktif !== UTAMA && !terasAktif()) aktif = UTAMA; simpan(); lukis(); }
+function tahunBaharu() {
+  if (!bolehTinggal()) return;
+  const cadang = String(Math.max(...Object.keys(DB.tahun).map(Number)) + 1);
+  let y = prompt("Masukkan tahun baharu:", cadang);
+  if (!y) return; y = y.trim();
+  if (!/^\d{4}$/.test(y)) return alert("Sila masukkan tahun 4 digit, cth 2027.");
+  if (DB.tahun[y]) return pilihTahun(y);
+  const salin = confirm(`Salin senarai aktiviti dan sasaran daripada tahun ${DB.tahunAktif}?\n\nOK = salin (angka pencapaian dikosongkan)\nCancel = guna struktur asal 2026`);
+  const st = salin ? klon(TS()) : strukturAsal();
+  st.forEach(t => t.os.forEach(o => o.aktiviti.forEach(a => a.p = null)));
+  DB.tahun[y] = { teras: st };
+  lukisTahun(); pilihTahun(y);
+}
+function padamTahun() {
+  if (!bolehTinggal()) return;
+  if (Object.keys(DB.tahun).length < 2) return alert("Tahun terakhir tidak boleh dipadam.");
+  if (!confirm(`Padam semua data tahun ${DB.tahunAktif}? Tindakan ini tidak boleh dibatalkan.`)) return;
+  delete DB.tahun[DB.tahunAktif];
+  DB.tahunAktif = Object.keys(DB.tahun).sort().pop();
+  lukisTahun(); pilihTahun(DB.tahunAktif);
+}
+
+/* ---------- Bar sisi ---------- */
+function lukisTab() {
+  const kes = purata(TS().map(t => kira(t).teras).filter(p => p != null));
+  $("tabs").innerHTML =
+    `<button class="nav ${aktif === UTAMA ? "on" : ""}" onclick="tukar(UTAMA)"><span class="ic">⌂</span><span class="lb">Utama</span><span class="pc">${fmt(kes)}</span></button>
+     <div class="sep">TERAS · ${esc(DB.tahunAktif)}</div>` +
+    TS().map(t => `<button class="nav ${t.id === aktif ? "on" : ""}" onclick="tukar('${t.id}')" title="${esc(t.nama)}"><span class="ic">${esc(t.id.slice(1))}</span><span class="lb">${esc(namaPendek(t))}</span><span class="pc">${fmt(kira(t).teras)}</span></button>`).join("");
+}
+function tukar(id) { if (id !== aktif && !bolehTinggal()) return; aktif = id; document.body.classList.remove("buka"); simpan(); lukis(); window.scrollTo(0, 0); }
+function togolSunting() { sunting = !sunting; lukis(); }
+
+/* ---------- Halaman Utama ---------- */
+function lukisUtama() {
+  $("sub").textContent = "Ringkasan keseluruhan · Tahun " + DB.tahunAktif;
+  $("btnKosong").style.display = "none"; $("btnSunting").style.display = "none";
+  const hasil = TS().map(t => ({ t, h: kira(t) }));
+  const berdata = hasil.filter(x => x.h.ada > 0);
+  const keseluruhan = purata(hasil.filter(x => x.h.teras != null).map(x => x.h.teras));
+  const ada = hasil.reduce((n, x) => n + x.h.ada, 0), jum = hasil.reduce((n, x) => n + x.h.jumlah, 0);
+  const capai = hasil.reduce((n, x) => n + x.h.capai, 0);
+  $("cards").innerHTML = "";
+  $("isi").innerHTML = `
+    <div class="overall">
+      <div><div class="lbl">% Pencapaian keseluruhan ${esc(DB.tahunAktif)} (purata semua teras)</div><div class="big"><span class="pill ${kelas(keseluruhan)}" style="font-size:30px">${fmt(keseluruhan)}</span></div></div>
+      <div><div class="lbl">Teras yang ada data</div><div class="big">${berdata.length} / ${hasil.length}</div></div>
+      <div><div class="lbl">Aktiviti capai sasaran</div><div class="big">${capai} / ${jum}</div></div>
+      <div><div class="lbl">Aktiviti diisi</div><div class="big">${ada} / ${jum}</div></div>
+    </div>
+    <div class="home">${hasil.map(({ t, h }) => {
+      const kosong = !h.jumlah;
+      return `<button class="tb ${kosong ? "kosong" : ""}" onclick="tukar('${t.id}')">
+        <span class="no">${esc(t.id.replace("T", "TERAS "))}</span>
+        <span class="nm">${esc(t.nama.replace(/^TERAS\s*\d+\s*:?\s*/i, ""))}${kosong ? "<span class='note' style='display:block'>Tiada aktiviti</span>" : ""}</span>
+        ${kosong ? "" : `<span class="bar-p"><i style="width:${h.teras == null ? 0 : (h.teras * 100).toFixed(1)}%"></i></span>`}
+        <span class="ft"><span>${kosong ? "–" : `${h.ada}/${h.jumlah} aktiviti diisi`}</span><span class="pill ${kelas(h.teras)}">${fmt(h.teras)}</span></span>
+      </button>`; }).join("")}
+    </div>`;
+}
+
+/* ---------- Halaman Teras ---------- */
+function barisAkt(t, oi, a, ai) {
+  const d = `data-o="${oi}" data-i="${ai}"`;
+  const inPenc = `<input type="number" min="0" step="any" data-f="p" ${d} value="${a.p ?? ""}" aria-label="Pencapaian"><span class="unit">${esc(a.u)}</span>`;
+  if (!sunting) return `<tr>
+      <td class="n">${ai + 1}</td>
+      <td>${esc(a.a)}${a.nota ? `<div class="note">${esc(a.nota)}</div>` : ""}</td>
+      <td>${esc(a.t)}</td>
+      <td class="in">${inPenc}</td>
+      <td class="n"><span class="pill x" id="a-${oi}-${ai}">–</span></td></tr>`;
+  return `<tr class="ed">
+      <td class="n">${ai + 1}<br><button class="del" title="Padam aktiviti" onclick="padamAkt(${oi},${ai})">✕</button></td>
+      <td><textarea data-f="a" ${d} rows="3" placeholder="Aktiviti / program">${esc(a.a)}</textarea>
+          <input type="text" data-f="nota" ${d} value="${esc(a.nota)}" placeholder="Catatan / andaian (pilihan)" class="small"></td>
+      <td><input type="text" data-f="t" ${d} value="${esc(a.t)}" placeholder="cth 4 kali/tahun" class="small">
+          <div class="lblmini">Nilai sasaran</div>
+          <input type="number" min="0" step="any" data-f="s" ${d} value="${a.s ?? ""}" class="small"></td>
+      <td class="in">${inPenc}<div class="lblmini">Unit</div>
+          <input type="text" data-f="u" ${d} value="${esc(a.u)}" list="unitList" class="small" style="width:110px"></td>
+      <td class="n"><span class="pill x" id="a-${oi}-${ai}">–</span></td></tr>`;
+}
+
+function lukisTeras() {
+  const t = terasAktif();
+  $("sub").textContent = t.nama + " · Tahun " + DB.tahunAktif;
+  $("btnSunting").style.display = "";
+  $("btnSunting").textContent = sunting ? "✓ Selesai sunting" : "✎ Sunting aktiviti & sasaran";
+  $("btnSunting").classList.toggle("on", sunting);
+  $("btnKosong").style.display = t.os.length ? "" : "none";
+  let html = "";
+  if (sunting) html += `<div class="edbox">
+      <b>Mod sunting · Tahun ${esc(DB.tahunAktif)}</b> – perubahan hanya untuk tahun ini. Tekan <b>💾 Simpan</b> selepas selesai.
+      Jika unit ialah <b>%</b>, isikan nilai sasaran dan pencapaian dalam peratus (cth 90).
+      <div class="lblmini" style="margin-top:8px">Nama teras</div>
+      <input type="text" data-f="namaTeras" value="${esc(t.nama)}" class="wide">
+      <div style="margin-top:8px"><button class="btn" onclick="pulihkan()">↺ Pulihkan struktur asal 2026 bagi teras ini</button></div>
+    </div>`;
+  if (!t.os.length && !sunting) html += `<div class="empty"><b>${esc(t.nama)}</b>Tiada aktiviti untuk tahun ini. Klik “Sunting aktiviti & sasaran” untuk menambah.</div>`;
+  html += t.os.map((os, oi) => `
+    <section class="os">
+      ${sunting
+        ? `<h2 class="edh"><span class="kod">${esc(kodOS(t, oi))}</span>
+             <input type="text" data-f="namaOS" data-o="${oi}" value="${esc(os.nama)}" placeholder="Nama objektif strategik" class="wide">
+             <button class="del" title="Padam objektif strategik" onclick="padamOS(${oi})">✕</button></h2>
+           <div class="ref"><input type="text" data-f="rujukan" data-o="${oi}" value="${esc(os.rujukan)}" placeholder="Rujukan KPI / Iltizam (pilihan)" class="wide small"></div>`
+        : `<h2><span>${esc(kodOS(t, oi))}: ${esc(os.nama)}</span><span class="pill x" id="p-${oi}">–</span></h2>
+           ${os.rujukan ? `<div class="ref">${esc(os.rujukan)}</div>` : ""}`}
+      <table>
+        <colgroup><col style="width:50px"><col><col style="width:${sunting ? 180 : 150}px"><col style="width:190px"><col style="width:120px"></colgroup>
+        <thead><tr><th class="n">Bil</th><th>Aktiviti / Program</th><th>Sasaran</th><th>Pencapaian</th><th class="n">% Pencapaian</th></tr></thead>
+        <tbody>${os.aktiviti.map((a, ai) => barisAkt(t, oi, a, ai)).join("")}</tbody>
+        <tfoot><tr class="avg"><td></td><td colspan="3"><b>Purata ${esc(kodOS(t, oi))}</b> <span class="calc" id="c-${oi}"></span></td><td class="n"><span class="pill x" id="f-${oi}">–</span></td></tr></tfoot>
+      </table>
+      ${sunting ? `<div class="addrow"><button class="btn" onclick="tambahAkt(${oi})">+ Tambah aktiviti</button></div>` : ""}
+    </section>`).join("");
+  if (sunting) html += `<div class="addrow"><button class="btn add" onclick="tambahOS()">+ Tambah objektif strategik</button></div>`;
+  if (t.os.length) html += `<div class="ringkas">
+      <div class="rh">Ringkasan purata ${esc(namaPendek(t))} · Tahun ${esc(DB.tahunAktif)}</div>
+      <table><thead><tr><th>Objektif strategik</th><th class="n">Aktiviti diisi</th><th class="n">Purata</th></tr></thead>
+      <tbody>${t.os.map((os, oi) => `<tr><td>${esc(kodOS(t, oi))}: ${esc(os.nama)}</td><td class="n" id="rn-${oi}"></td><td class="n"><span class="pill x" id="rp-${oi}">–</span></td></tr>`).join("")}</tbody>
+      <tfoot><tr class="avg"><td><b>PURATA ${esc(namaPendek(t).toUpperCase())}</b> <span class="calc" id="rc-t"></span></td><td class="n" id="rn-t"></td><td class="n"><span class="pill x" id="rp-t" style="font-size:15px">–</span></td></tr></tfoot></table>
+    </div>`;
+  $("isi").innerHTML = html;
+  kemaskini();
+}
+
+function lukis() { paparStatus(); lukisTahun(); if (aktif === UTAMA) { lukisTab(); return lukisUtama(); } lukisTeras(); }
+
+function setPill(el, p) { if (el) { el.textContent = fmt(p); el.className = "pill " + kelas(p); } }
+
+function kemaskini() {
+  lukisTab();
+  if (aktif === UTAMA) return;
+  const t = terasAktif();
+  t.os.forEach((os, oi) => os.aktiviti.forEach((a, ai) => setPill($(`a-${oi}-${ai}`), peratus(a))));
+  const h = kira(t);
+  h.osHasil.forEach((o, oi) => {
+    setPill($(`p-${oi}`), o.p); setPill($(`f-${oi}`), o.p); setPill($(`rp-${oi}`), o.p);
+    const c = $(`c-${oi}`);
+    if (c) c.textContent = o.n
+      ? `(${o.ada}/${o.n} aktiviti diisi; yang belum diisi dikira 0%): jumlah ${(o.jum * 100).toFixed(1)}% ÷ ${o.n} aktiviti = ${fmt(o.p)}`
+      : `(tiada aktiviti)`;
+    const rn = $(`rn-${oi}`); if (rn) rn.textContent = `${o.ada} / ${o.n}`;
+  });
+  setPill($("rp-t"), h.teras);
+  if ($("rc-t")) $("rc-t").textContent = h.jumlah ? `jumlah ${(h.jumP * 100).toFixed(1)}% ÷ ${h.jumlah} aktiviti (yang belum diisi dikira 0%)` : "";
+  if ($("rn-t")) $("rn-t").textContent = `${h.ada} / ${h.jumlah}`;
+  $("cards").innerHTML = `
+    <div class="card main"><div class="k">% Pencapaian ${esc(namaPendek(t))} (belum diisi = 0%)</div><div class="v"><span class="pill ${kelas(h.teras)}" style="font-size:24px">${fmt(h.teras)}</span></div></div>
+    ${h.osHasil.map(o => `<div class="card"><div class="k">${esc(o.kod)} · ${o.ada}/${o.n} diisi</div><div class="v"><span class="pill ${kelas(o.p)}" style="font-size:20px">${fmt(o.p)}</span></div></div>`).join("")}
+    <div class="card"><div class="k">Aktiviti capai sasaran</div><div class="v">${h.capai} / ${h.jumlah}</div></div>
+    <div class="card"><div class="k">Kelengkapan data</div><div class="v">${h.ada} / ${h.jumlah}</div><div class="note">Alternatif (purata OS): ${fmt(h.alt)}</div></div>`;
+}
+
+/* Semua input dalam kandungan dikendalikan di sini */
+$("isi").addEventListener("input", e => {
+  const el = e.target, f = el.dataset.f; if (!f) return;
+  const t = terasAktif(), oi = Number(el.dataset.o), ai = Number(el.dataset.i);
+  if (f === "namaTeras") { t.nama = el.value; $("sub").textContent = t.nama + " · Tahun " + DB.tahunAktif; }
+  else if (f === "namaOS") t.os[oi].nama = el.value;
+  else if (f === "rujukan") t.os[oi].rujukan = el.value;
+  else {
+    const a = t.os[oi].aktiviti[ai];
+    if (f === "p" || f === "s") a[f] = el.value === "" ? null : Number(el.value);
+    else a[f] = el.value;
+    if (f === "u") { const u = el.closest("td").querySelector(".unit"); if (u) u.textContent = el.value; }
+  }
+  tanda(); kemaskini();
+});
+
+function tambahAkt(oi) {
+  terasAktif().os[oi].aktiviti.push({ a: "", t: "", s: null, u: "kali", nota: "", p: null });
+  tanda(); lukisTeras();
+  const ta = document.querySelectorAll(`textarea[data-o="${oi}"]`); if (ta.length) ta[ta.length - 1].focus();
+}
+function padamAkt(oi, ai) {
+  const a = terasAktif().os[oi].aktiviti[ai];
+  if (!confirm(`Padam aktiviti ${ai + 1}${a.a ? ": " + a.a.slice(0, 60) : ""}?`)) return;
+  terasAktif().os[oi].aktiviti.splice(ai, 1); tanda(); lukisTeras();
+}
+function tambahOS() {
+  terasAktif().os.push({ nama: "", rujukan: "", aktiviti: [{ a: "", t: "", s: null, u: "kali", nota: "", p: null }] });
+  tanda(); lukisTeras();
+  const h = document.querySelectorAll('input[data-f="namaOS"]'); if (h.length) h[h.length - 1].focus();
+}
+function padamOS(oi) {
+  const t = terasAktif();
+  if (!confirm(`Padam ${kodOS(t, oi)} beserta ${t.os[oi].aktiviti.length} aktivitinya?`)) return;
+  t.os.splice(oi, 1); tanda(); lukisTeras();
+}
+function pulihkan() {
+  const t = terasAktif();
+  if (!confirm(`Pulihkan struktur asal ${namaPendek(t)}? Semua suntingan dan angka pencapaian teras ini bagi tahun ${DB.tahunAktif} akan hilang.`)) return;
+  const asal = strukturAsal().find(x => x.id === t.id);
+  t.nama = asal.nama; t.os = asal.os; tanda(); lukisTeras();
+}
+function kosongkan() {
+  const t = terasAktif();
+  if (!confirm(`Kosongkan semua angka pencapaian ${namaPendek(t)} bagi tahun ${DB.tahunAktif}? Aktiviti dan sasaran dikekalkan.`)) return;
+  t.os.forEach(os => os.aktiviti.forEach(a => a.p = null));
+  tanda(); lukisTeras();
+}
+
+/* ---------- Eksport / Import ---------- */
+function muatTurun(nama, isi, jenis) {
+  const b = new Blob([isi], { type: jenis }), u = URL.createObjectURL(b), a = document.createElement("a");
+  a.href = u; a.download = nama; a.click(); setTimeout(() => URL.revokeObjectURL(u), 1000);
+}
+function eksportCSV() {
+  const q = s => '"' + String(s ?? "").replace(/"/g, '""') + '"';
+  const baris = [["Tahun","Teras","Objektif Strategik","Bil","Aktiviti","Sasaran","Nilai Sasaran","Unit","Pencapaian","% Pencapaian"]];
+  const y = DB.tahunAktif;
+  TS().filter(t => t.os.length).forEach(t => {
+    t.os.forEach((os, oi) => os.aktiviti.forEach((a, ai) => {
+      const p = peratus(a);
+      baris.push([y, t.id, kodOS(t, oi), ai + 1, a.a, a.t, a.s, a.u, a.p ?? "", p == null ? "" : (p * 100).toFixed(1)]);
+    }));
+    const h = kira(t);
+    h.osHasil.forEach(o => baris.push([y, t.id, o.kod, "", "PURATA " + o.kod, "", "", "", "", o.p == null ? "" : (o.p * 100).toFixed(1)]));
+    baris.push([y, t.id, "", "", "PURATA " + t.id, "", "", "", "", h.teras == null ? "" : (h.teras * 100).toFixed(1)]);
+  });
+  muatTurun(`pencapaian_${y}.csv`, "﻿" + baris.map(r => r.map(q).join(",")).join("\r\n"), "text/csv;charset=utf-8");
+}
+function simpanFail() {
+  muatTurun(`data_pencapaian_semua_tahun.json`, JSON.stringify(DB, null, 2), "application/json");
+}
+function bukaFail(inp) {
+  const f = inp.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const d = JSON.parse(r.result);
+      if (d && d.versi === 2 && d.tahun) DB = d;
+      else if (d && typeof d.nilai === "object") { const th = String(d.tahun || TAHUN_ASAL); DB.tahun[th] = { teras: dariV1(d.nilai) }; DB.tahunAktif = th; }
+      else throw 0;
+      if (!DB.tahun[DB.tahunAktif]) DB.tahunAktif = Object.keys(DB.tahun).sort().pop();
+      sunting = false; aktif = UTAMA; simpan("Data daripada fail telah dibuka dan disimpan."); lukis();
+    } catch { alert("Fail tidak sah."); }
+    inp.value = "";
+  };
+  r.readAsText(f);
+}
+
+/* ===================== GOOGLE DRIVE =====================
+   Tampal Client ID Google anda di bawah (lihat panduan).
+   Contoh: "123456789-abcxyz.apps.googleusercontent.com"
+   ======================================================== */
+const GOOGLE_CLIENT_ID = "TAMPAL_CLIENT_ID_DI_SINI";
+const GD_NAMA_FAIL = "data_pencapaian_pelan_strategik.json";
+const GD_SKOP = "https://www.googleapis.com/auth/drive.file";
+let gdToken = null, gdTamat = 0, gdKlien = null, gdTunggu = null;
+const gdAda = () => GOOGLE_CLIENT_ID && !GOOGLE_CLIENT_ID.startsWith("TAMPAL");
+const gdOn = () => localStorage.getItem("gd_sambung") === "1";
+
+function gdStatus(teks, jenis) {
+  const on = gdOn();
+  $("gdState").textContent = teks || (on ? "Disambung" : "Tidak disambung");
+  $("gdState").className = "gdst " + (jenis || (on ? "ok" : ""));
+  $("gdSambung").style.display = on ? "none" : "";
+  ["gdSimpan", "gdMuat", "gdPutus"].forEach(id => $(id).style.display = on ? "" : "none");
+  const m = localStorage.getItem("gd_masa");
+  $("gdMasa").textContent = on && m ? "Disimpan ke Drive: " + new Date(m).toLocaleString("ms-MY") : "";
+}
+
+function gdToken_() {
+  if (gdToken && Date.now() < gdTamat - 60000) return Promise.resolve(gdToken);
+  if (!gdAda()) { alert("Client ID Google belum dimasukkan dalam fail index.html.\n\nSila ikut panduan untuk mendapatkan Client ID, kemudian tampal di tempat bertanda TAMPAL_CLIENT_ID_DI_SINI."); return Promise.reject("tiada-client-id"); }
+  if (!(window.google && google.accounts && google.accounts.oauth2)) { alert("Perkhidmatan Google belum dimuatkan. Pastikan ada sambungan internet dan cuba lagi."); return Promise.reject("gis"); }
+  if (!gdKlien) gdKlien = google.accounts.oauth2.initTokenClient({
+    client_id: GOOGLE_CLIENT_ID, scope: GD_SKOP,
+    callback: r => {
+      if (r.error) { gdTunggu && gdTunggu.no(r.error); return; }
+      gdToken = r.access_token; gdTamat = Date.now() + (Number(r.expires_in) || 3600) * 1000;
+      gdTunggu && gdTunggu.ok(gdToken);
+    },
+    error_callback: e => gdTunggu && gdTunggu.no(e && e.type || "batal")
+  });
+  return new Promise((ok, no) => { gdTunggu = { ok, no }; gdKlien.requestAccessToken({ prompt: gdOn() ? "" : "consent" }); });
+}
+
+async function gdFetch(url, opt = {}) {
+  const tk = await gdToken_();
+  const r = await fetch(url, { ...opt, headers: { ...(opt.headers || {}), Authorization: "Bearer " + tk } });
+  if (r.status === 401) { gdToken = null; throw new Error("Sesi Google tamat. Sila cuba sekali lagi."); }
+  if (!r.ok) throw new Error("Ralat Google Drive (" + r.status + ")");
+  return r;
+}
+
+async function gdCariFail() {
+  const q = encodeURIComponent(`name='${GD_NAMA_FAIL}' and trashed=false`);
+  const r = await gdFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&spaces=drive&orderBy=modifiedTime desc&fields=files(id,modifiedTime)`);
+  const d = await r.json();
+  return d.files && d.files[0] ? d.files[0] : null;
+}
+
+async function gdSambung() {
+  try {
+    gdStatus("Menyambung…", "busy");
+    await gdToken_();
+    localStorage.setItem("gd_sambung", "1");
+    gdStatus();
+    const f = await gdCariFail();
+    if (f && confirm("Data sedia ada ditemui dalam Google Drive (" + new Date(f.modifiedTime).toLocaleString("ms-MY") + ").\n\nOK = Muat data dari Drive ke aplikasi ini\nCancel = Kekalkan data dalam pelayar ini")) await gdMuat(true);
+    else if (!f) await gdSimpan();
+    toast("Google Drive telah disambung.");
+  } catch (e) { gdStatus(); if (e !== "tiada-client-id" && e !== "gis") alert("Tidak dapat menyambung ke Google Drive: " + (e.message || e)); }
+}
+
+async function gdSimpan(senyap) {
+  if (ubah) { simpanTeras(); return; }   /* simpanTeras akan memanggil gdSimpan semula */
+  try {
+    gdStatus("Menyimpan ke Drive…", "busy");
+    const isi = JSON.stringify(DB, null, 2);
+    const f = await gdCariFail();
+    if (f) {
+      await gdFetch(`https://www.googleapis.com/upload/drive/v3/files/${f.id}?uploadType=media`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: isi });
+    } else {
+      const sempadan = "sempadan" + Date.now();
+      const badan = `--${sempadan}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({ name: GD_NAMA_FAIL, mimeType: "application/json" })}\r\n--${sempadan}\r\nContent-Type: application/json\r\n\r\n${isi}\r\n--${sempadan}--`;
+      await gdFetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart", { method: "POST", headers: { "Content-Type": "multipart/related; boundary=" + sempadan }, body: badan });
+    }
+    localStorage.setItem("gd_masa", new Date().toISOString());
+    gdStatus();
+    if (!senyap) toast("Data telah disimpan ke Google Drive.");
+  } catch (e) {
+    gdStatus("Gagal simpan ke Drive", "err");
+    if (e !== "tiada-client-id" && e !== "gis") toast("Gagal simpan ke Google Drive: " + (e.message || e));
+  }
+}
+
+async function gdMuat(terusTanpaTanya) {
+  if (!bolehTinggal()) return;
+  try {
+    gdStatus("Memuat dari Drive…", "busy");
+    const f = await gdCariFail();
+    if (!f) { gdStatus(); return alert("Tiada data aplikasi ini dalam Google Drive lagi. Tekan 'Simpan ke Drive' dahulu."); }
+    if (!terusTanpaTanya && !confirm("Muat data dari Google Drive (" + new Date(f.modifiedTime).toLocaleString("ms-MY") + ")?\nData dalam pelayar ini akan diganti.")) { gdStatus(); return; }
+    const d = await (await gdFetch(`https://www.googleapis.com/drive/v3/files/${f.id}?alt=media`)).json();
+    if (!d || d.versi !== 2 || !d.tahun) throw new Error("Fail dalam Drive tidak sah.");
+    DB = d; if (!DB.tahun[DB.tahunAktif]) DB.tahunAktif = Object.keys(DB.tahun).sort().pop();
+    sunting = false; aktif = UTAMA;
+    localStorage.setItem(KUNCI, JSON.stringify(DB)); ubah = false;
+    lukis(); gdStatus(); toast("Data dari Google Drive telah dimuatkan.");
+  } catch (e) { gdStatus("Gagal muat dari Drive", "err"); if (e !== "tiada-client-id" && e !== "gis") alert("Gagal memuat dari Google Drive: " + (e.message || e)); }
+}
+
+function gdPutus() {
+  if (!confirm("Putuskan sambungan Google Drive? Data dalam Drive tidak akan dipadam.")) return;
+  if (gdToken && window.google && google.accounts) google.accounts.oauth2.revoke(gdToken, () => {});
+  gdToken = null; localStorage.removeItem("gd_sambung"); localStorage.removeItem("gd_masa"); gdStatus();
+}
+
+simpan();
+lukis();
+gdStatus();
+</script>
+</body>
+</html>
